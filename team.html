@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Team View – All Squads</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="notificationContainer" class="notification-container"></div>
+  <div class="container">
+    <div class="header">
+      <div class="month-navigation">
+        <button class="nav-btn" id="prevMonth">← Previous</button>
+        <div class="month-year" id="currentMonth">Loading...</div>
+        <button class="nav-btn" id="nextMonth">Next →</button>
+      </div>
+      <div class="squad-header">
+        <div class="squad-title">Murex Team – All Squads</div>
+        <div class="squad-subtitle">Combined Schedule</div>
+      </div>
+      <div class="controls">
+        <button class="control-btn" id="backToPortal">← Portal</button>
+      </div>
+    </div>
+
+    <div class="report-panel">
+      <div class="report-title">📊 Team Daily Report</div>
+      <div class="support-list" id="supportList"></div>
+    </div>
+
+    <div class="table-container">
+      <table class="schedule-table" id="scheduleTable"></table>
+    </div>
+
+    <div class="legend" id="legend"></div>
+	<div id="labelSelector" class="label-selector"></div>
+	<div id="columnOptions" class="column-options"></div>
+  </div>
+
+  <div id="labelSelector" class="label-selector"></div>
+  <div id="columnOptions" class="column-options"></div>
+
+  <script src="/portal.js"></script>
+  <script src="/team.js"></script>
+</body>
+</html>

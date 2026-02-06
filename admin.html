@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin – Phoenix TSM</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="squad-header"><h2>Admin – Global Settings</h2></div>
+      <div class="controls"><button class="control-btn" id="backToPortal">← Portal</button></div>
+    </div>
+
+    <section class="admin-section">
+      <h3>Global Labels</h3>
+      <div id="globalLabelsList"></div>
+      <div class="form-group">
+        <input id="newGlobalCode" placeholder="Code (2-3 letters)" maxlength="3">
+        <input id="newGlobalName" placeholder="Name">
+        <input type="color" id="newGlobalColor" value="#3498db">
+        <label><input type="checkbox" id="newGlobalTrackable"> Trackable</label>
+        <button id="addGlobalLabelBtn" class="control-btn">Add</button>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <h3>Day Markers</h3>
+      <div id="dayMarkersList"></div>
+      <div class="form-group">
+        <input id="newMarkerName" placeholder="Display name">
+        <input type="color" id="newMarkerColor" value="#f1c40f">
+        <label><input type="checkbox" id="newMarkerDisable"> Disable scheduling</label>
+        <button id="addDayMarkerBtn" class="control-btn">Add</button>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <h3>Squads</h3>
+
+      <div class="form-group">
+        <input id="newSquadName" placeholder="Squad name">
+        <input type="color" id="newSquadColor" value="#3498db">
+        <button id="addSquadBtn" class="control-btn">+ New Squad</button>
+      </div>
+
+      <ul id="adminSquadsList"></ul>
+    </section>
+
+    <section class="admin-section">
+      <button id="exportDataBtn" class="btn-secondary">Export Team Data</button>
+      <input type="file" id="importDataBtn" accept=".json" style="display:none">
+      <button id="importDataTrigger" class="btn-secondary">Import Team Data</button>
+    </section>
+  </div>
+
+  <div id="modal" class="modal"><div class="modal-content"><button class="btn-close" id="modalClose">×</button><div id="modalBody"></div></div></div>
+  <div id="portal-content" style="display:none;"></div>
+  <button id="import-btn" style="display:none;">Import</button>
+  <button id="export-btn" style="display:none;">Export</button>
+  <script src="/portal.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Squad Schedule</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- Notification container (used by script.js) -->
+<div id="notificationContainer" class="notification-container"></div>
+
+<!-- Options menu modal -->
+<div class="modal" id="optionsModal" style="display:none">
+  <div class="modal-content">
+    <button class="btn-close" id="closeOptionsModal">✕</button>
+    <h2 class="modal-title">Options</h2>
+    <div class="options-grid">
+      <div class="option-card" id="manageMembersOption">
+        <h3>👥 Manage Members</h3>
+        <p>Add, edit, or delete team members</p>
+      </div>
+      <div class="option-card" id="manageLabelsOption">
+        <h3>🏷️ Manage Labels</h3>
+        <p>Create and customize schedule labels</p>
+      </div>
+      <div class="option-card" id="manageColumnMarkersOption">
+        <h3>📅 Manage Day Markers</h3>
+        <p>Configure day markers and day types</p>
+      </div>
+      <div class="option-card" id="manageRolesOption">
+        <h3>🎭 Manage Roles</h3>
+        <p>Customize role names, colors, and order</p>
+      </div>
+    </div>
+    <button class="btn-secondary" id="closeOptionsBtn">Close</button>
+  </div>
+</div>
+
+<!-- ADD / EDIT single member -->
+<div id="participantModal" class="modal">
+  <div class="modal-content">
+    <button class="btn-close" id="closeModal">×</button>
+    <h2 class="modal-title" id="modalTitle">Add Member</h2>
+    <div class="form-group">
+      <label>Name</label>
+      <input id="participantName" class="form-control" placeholder="Enter name">
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="participantRole" class="form-control"></select>
+    </div>
+    <div class="form-group">
+      <label>Join Date</label>
+      <input type="date" id="joinDate" class="form-control">
+      <small>Member appears from this date forward</small>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="cancelBtn">Cancel</button>
+      <button class="btn-primary" id="saveParticipantBtn">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- BULK member manager -->
+<div id="editMembersModal" class="modal">
+  <div class="modal-content" style="min-width:500px">
+    <button class="btn-close" id="closeEditModal">×</button>
+    <h2 class="modal-title">Manage Members</h2>
+    <div style="max-height:400px;overflow-y:auto;margin-bottom:15px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="background:#f8f9fa;border-bottom:2px solid #dee2e6">
+            <th style="padding:10px;text-align:left">Name</th>
+            <th style="padding:10px;text-align:left">Role</th>
+            <th style="padding:10px;text-align:left">Join</th>
+            <th style="padding:10px;text-align:left">End</th>
+            <th style="padding:10px;text-align:center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="editMembersList"></tbody>
+      </table>
+    </div>
+    <button class="control-btn" id="addNewMemberBtn">Add New Member</button>
+  </div>
+</div>
+
+<!-- LABEL manager -->
+<div id="manageLabelsModal" class="modal">
+  <div class="modal-content" style="min-width:500px">
+    <button class="btn-close" id="closeLabelsModal">×</button>
+    <h2 class="modal-title">Manage Labels</h2>
+    <div id="labelsList" style="max-height:300px;overflow-y:auto;margin-bottom:20px"></div>
+    <div style="border-top:2px solid #eee;padding-top:15px;margin-top:15px">
+      <h3>Add New Label</h3>
+      <div class="form-group">
+        <label>Code (2-3 letters)</label>
+        <input id="newLabelCode" class="form-control" placeholder="e.g., DT" maxlength="3" style="text-transform:uppercase">
+      </div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="newLabelName" class="form-control" placeholder="e.g., Dev & Technical Support">
+      </div>
+      <div class="form-group">
+        <label>Color</label>
+        <div class="color-input-wrapper">
+          <input type="color" id="newLabelColor" value="#3498db">
+          <div id="newLabelColorPreview" class="color-preview"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="newLabelTrackable"> Track in daily report
+        </label>
+      </div>
+      <button id="addLabelBtn" class="control-btn">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY-MARKER manager -->
+<div id="manageColumnsModal" class="modal">
+  <div class="modal-content" style="min-width:500px">
+    <button class="btn-close" id="closeColumnsModal">×</button>
+    <h2 class="modal-title">Manage Day Markers</h2>
+    <div id="columnsList" style="max-height:300px;overflow-y:auto;margin-bottom:20px"></div>
+    <div style="border-top:2px solid #eee;padding-top:15px;margin-top:15px">
+      <h3>Add New Day Marker</h3>
+      <div class="form-group">
+        <label>Display Name</label>
+        <input id="newColumnName" class="form-control" placeholder="e.g., Training Day">
+      </div>
+      <div class="form-group">
+        <label>Day Color</label>
+        <input type="color" id="newDayColor" value="#f1c40f">
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="newColumnDisableScheduling"> Disable scheduling on this day
+        </label>
+      </div>
+      <button id="addColumnBtn" class="control-btn">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROLE manager -->
+<div id="manageRolesModal" class="modal">
+  <div class="modal-content" style="min-width:500px">
+    <button class="btn-close" id="closeRolesModal">×</button>
+    <h2 class="modal-title">Manage Roles</h2>
+    <div id="rolesList" style="max-height:300px;overflow-y:auto;margin-bottom:20px"></div>
+    <div style="border-top:2px solid #eee;padding-top:15px;margin-top:15px">
+      <h3>Add New Role</h3>
+      <div class="form-group">
+        <label>Display Name</label>
+        <input id="newRoleName" class="form-control" placeholder="e.g., Developer">
+      </div>
+      <div class="form-group">
+        <label>Role Color</label>
+        <div class="color-input-wrapper">
+          <input type="color" id="newRoleColor" value="#ecf0f1">
+          <div id="newRoleColorPreview" class="color-preview"></div>
+        </div>
+        <small style="color:#666;display:block;margin-top:5px">This color will be used for role background.</small>
+      </div>
+      <button id="addRoleBtn" class="control-btn">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGO upload -->
+<div id="logoUploadModal" class="modal">
+  <div class="modal-content" style="min-width:400px">
+    <button class="btn-close" id="closeLogoModal">×</button>
+    <h2 class="modal-title">Upload Squad Logo</h2>
+    <div class="form-group" style="text-align:center">
+      <img id="logoPreview" class="logo-upload-preview" src="" alt="Preview" style="display:none">
+      <div class="upload-instructions">Preview will appear here</div>
+    </div>
+    <div class="form-group">
+      <label>Select Logo Image</label>
+      <input type="file" id="logoFileInput" accept="image/*">
+      <small class="upload-instructions">Recommended: 100×100 PNG/JPG with transparent background</small>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="cancelLogoBtn">Cancel</button>
+      <button class="btn-primary" id="saveLogoBtn">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- HELP modal -->
+<div id="helpModal" class="modal">
+  <div class="modal-content" style="min-width:700px;max-width:800px">
+    <button class="btn-close" id="closeHelpModal">×</button>
+    <h2 class="modal-title">🎮 Keyboard Shortcuts & Help</h2>
+    <div class="instructions-content" style="max-height:70vh;overflow-y:auto;padding-right:10px">
+      <div style="margin-bottom:20px;padding:15px;background:#f8f9fa;border-radius:8px">
+        <h3 style="margin-bottom:10px;color:#2c3e50">📋 Quick Navigation</h3>
+        <ul style="margin-left:20px">
+          <li><strong>Click</strong> on any schedule cell to select labels</li>
+          <li><strong>Ctrl + Mouse Wheel</strong> on schedule cells to cycle through labels</li>
+          <li><strong>Click day marker button (↗)</strong> on day headers to set day markers</li>
+          <li><strong>Hover over member names</strong> to show edit button</li>
+        </ul>
+      </div>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">🎮 Keyboard Shortcuts</h3>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
+        <tr style="background:#f8f9fa">
+          <th style="padding:10px;text-align:left;border:1px solid #ddd">Key</th>
+          <th style="padding:10px;text-align:left;border:1px solid #ddd">Action</th>
+          <th style="padding:10px;text-align:left;border:1px solid #ddd">Description</th>
+        </tr>
+        <tr>
+          <td style="padding:10px;border:1px solid #ddd"><code>F1</code></td>
+          <td style="padding:10px;border:1px solid #ddd">Show Help</td>
+          <td style="padding:10px;border:1px solid #ddd">Open this help dialog</td>
+        </tr>
+        <tr style="background:#f8f9fa">
+          <td style="padding:10px;border:1px solid #ddd"><code>ESC</code></td>
+          <td style="padding:10px;border:1px solid #ddd">Close/Cancel</td>
+          <td style="padding:10px;border:1px solid #ddd">Close any open menu or cancel editing</td>
+        </tr>
+        <tr>
+          <td style="padding:10px;border:1px solid #ddd"><code>Ctrl + Wheel</code></td>
+          <td style="padding:10px;border:1px solid #ddd">Cycle Labels</td>
+          <td style="padding:10px;border:1px solid #ddd">Quickly cycle through labels in schedule cells</td>
+        </tr>
+        <tr style="background:#f8f9fa">
+          <td style="padding:10px;border:1px solid #ddd"><code>Enter</code></td>
+          <td style="padding:10px;border:1px solid #ddd">Save/Confirm</td>
+          <td style="padding:10px;border:1px solid #ddd">Save when editing squad name or other inputs</td>
+        </tr>
+      </table>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">📅 Navigation</h3>
+      <ul style="margin-left:20px;margin-bottom:20px">
+        <li><strong>Previous/Next buttons</strong> - Navigate between months</li>
+        <li><strong>Click month/year display</strong> - Jump to current month</li>
+        <li><strong>Month navigation arrows</strong> - Move forward/backward one month</li>
+      </ul>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">👥 Team Management</h3>
+      <ul style="margin-left:20px;margin-bottom:20px">
+        <li><strong>Hover over member name</strong> - Shows edit button</li>
+        <li><strong>Click member name or edit button</strong> - Edit member information</li>
+        <li><strong>"Add Team Member" button</strong> - Add new members to the team</li>
+        <li><strong>Options → Manage Members</strong> - Bulk edit, delete, or restore members</li>
+      </ul>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">🏷️ Scheduling</h3>
+      <ul style="margin-left:20px;margin-bottom:20px">
+        <li><strong>Click any schedule cell</strong> - Open label selector dropdown</li>
+        <li><strong>Ctrl + Mouse Wheel on cell</strong> - Quick cycle through available labels</li>
+        <li><strong>Weekend columns</strong> - Automatically disabled for scheduling</li>
+        <li><strong>Day Markers (holidays, sprints)</strong> - Can be configured to disable scheduling</li>
+      </ul>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">📊 Day Markers</h3>
+      <ul style="margin-left:20px;margin-bottom:20px">
+        <li><strong>Click ↗ button on day headers</strong> - Set day-wide markers</li>
+        <li><strong>Pre-configured markers</strong>: Official Holiday, Sprint Planning</li>
+        <li><strong>Custom markers</strong> can be created in Options → Manage Day Markers</li>
+        <li><strong>Markers can disable scheduling</strong> for specific days</li>
+      </ul>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">🏢 Squad Management</h3>
+      <ul style="margin-left:20px;margin-bottom:20px">
+        <li><strong>Click squad name</strong> - Edit squad name (press Enter to save)</li>
+        <li><strong>Click squad logo</strong> - Upload or change squad logo</li>
+        <li><strong>ESC while editing</strong> - Cancel squad name editing</li>
+      </ul>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">⚙️ Options Menu</h3>
+      <div style="background:#e8f4fc;padding:15px;border-radius:8px;margin-bottom:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px">
+          <div>
+            <h4 style="margin:0 0 10px 0">👥 Manage Members</h4>
+            <p style="margin:0;font-size:14px">Add, edit, or remove team members. Set join dates and end dates.</p>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px 0">🎭 Manage Roles</h4>
+            <p style="margin:0;font-size:14px">Customize role names, colors, and display order. Assign roles to members.</p>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px 0">🏷️ Manage Labels</h4>
+            <p style="margin:0;font-size:14px">Create and customize schedule labels (DT, DO, etc.). Set colors and names.</p>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px 0">📅 Manage Day Markers</h4>
+            <p style="margin:0;font-size:14px">Configure day markers like holidays, sprints, training days. Can disable scheduling.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:20px 0 10px 0;color:#2c3e50">💾 Data Management</h3>
+      <ul style="margin-left:20px;margin-bottom:20px">
+        <li><strong>Automatic Saving</strong> - All changes saved automatically to server</li>
+        <li><strong>Local Backup</strong> - Falls back to localStorage if server unavailable</li>
+        <li><strong>Multi-user Support</strong> - Multiple team members can collaborate</li>
+        <li><strong>Persistent Data</strong> - Data preserved across browser sessions</li>
+      </ul>
+
+      <div style="background:#d4edda;padding:15px;border-radius:8px;margin-top:20px;border-left:4px solid #28a745">
+        <h4 style="margin:0 0 10px 0;color:#155724">🚀 Pro Tips</h4>
+        <ul style="margin:0;padding-left:20px">
+          <li>Use day markers for team-wide events (holidays, sprints, training)</li>
+          <li>Set join dates for new members to control when they appear in the schedule</li>
+          <li>Use "end dates" instead of deleting members to preserve historical data</li>
+          <li>Customize role colors for better visual distinction between team roles</li>
+          <li>Create custom labels for specific types of work or time off</li>
+        </ul>
+      </div>
+    </div>
+    <button class="btn-secondary" id="closeHelpBtn">Close</button>
+  </div>
+</div>
+
+<!-- Instructions Panel -->
+<div class="instructions collapsed" id="instructions">
+  <div class="instructions-header">
+    <h3><span class="expand-icon">▶</span> 📋 How to Use</h3>
+  </div>
+  <div class="instructions-content">
+    <ul>
+      <li><strong>Click on schedule cells</strong> to select labels from dropdown</li>
+      <li><strong>Click day marker button (↗)</strong> on day headers to set column-wide markers (holidays, sprints, training, etc.)</li>
+      <li><strong>Hover over member names</strong> to see edit button</li>
+      <li><strong>Click on member names or edit button</strong> to edit member information</li>
+      <li><strong>Click on squad name</strong> to edit your squad name</li>
+      <li><strong>Click on squad logo</strong> to upload/change your squad logo</li>
+      <li><strong>Click month/year</strong> to jump to current month</li>
+      <li><strong>Weekends and Official Holiday columns</strong> are disabled for scheduling</li>
+      <li><strong>Color coding:</strong>
+        <ul>
+          <li>Roles have customizable colors - check Options > Manage Roles</li>
+          <li>Schedule labels have colors - check Options > Manage Labels</li>
+          <li>Day markers have colors - check Options > Manage Day Markers</li>
+        </ul>
+      </li>
+      <li><strong>Options Menu:</strong>
+        <ul>
+          <li>Manage Members: Add, edit, or remove team members</li>
+          <li>Manage Roles: Customize roles, colors, and display order</li>
+          <li>Manage Labels: Create and customize schedule labels (DT, DO, etc.)</li>
+          <li>Manage Day Markers: Configure day markers and day types</li>
+        </ul>
+      </li>
+      <li><strong>Automatic Saving:</strong> All changes are saved automatically to the server</li>
+    </ul>
+    <div><strong>Shortcut:</strong> Press <code>F1</code> for all keyboard shortcuts</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="header">
+    <div class="month-navigation">
+      <button class="nav-btn" id="prevMonth">← Previous</button>
+      <div class="month-year" id="currentMonth">Loading...</div>
+      <button class="nav-btn" id="nextMonth">Next →</button>
+    </div>
+    <div class="squad-header">
+      <div class="squad-title" id="squadTitle">
+        <div id="squadLogoContainer">
+          <div class="squad-logo-placeholder" id="logoPlaceholder">🦅</div>
+        </div>
+        <span id="squadNameDisplay">Squad</span>
+      </div>
+      <div class="squad-subtitle">Team Schedule</div>
+    </div>
+    <div class="controls">
+      <button class="control-btn" id="addParticipant">Add Member</button>
+      <button class="control-btn options" id="optionsBtn">Options</button>
+      <button class="control-btn" id="backToPortal">← Portal</button>
+    </div>
+  </div>
+
+  <div class="report-panel">
+    <div class="report-title">📊 Daily Report</div>
+    <div class="support-list" id="supportList"></div>
+  </div>
+
+  <div class="table-container">
+    <table class="schedule-table" id="scheduleTable"></table>
+  </div>
+
+  <div class="legend" id="legend"></div>
+</div>
+
+<!-- Label / day-marker pop-ups -->
+<div id="labelSelector" class="label-selector"></div>
+<div id="columnOptions" class="column-options"></div>
+
+<script src="/portal.js"></script>
+<script src="/squad.js"></script>
+</body>
+</html>

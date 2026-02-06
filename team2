@@ -1,0 +1,76 @@
+/* ---------- State ---------- */
+let teamData = {}; // {squads[], participants[], schedule{}, globalLabels{}, ...}
+let currentDate = new Date();
+
+/* ---------- Init ---------- */
+(async function init() {
+  teamData = await (await fetch(`${API_URL}/team`)).json();
+  renderTeamCalendar();
+})();
+
+/* ---------- Render ---------- */
+function renderTeamCalendar() {
+  const tbl = el('scheduleTable'); tbl.innerHTML = '';
+  const y = currentDate.getFullYear(), m = currentDate.getMonth(), days = new Date(y, m + 1, 0).getDate();
+  el('currentMonth').textContent = `${currentDate.toLocaleString('default', { month: 'long' })} ${y}`;
+
+  // header
+  const head = tbl.insertRow();
+  head.innerHTML = '<th class="participant-cell">Team Members</th>' + [...Array(days)].map((_, d) => {
+    const date = new Date(y, m, d + 1), isW = date.getDay() === 0 || date.getDay() === 6, isT = new Date().toDateString() === date.toDateString();
+    return `<th class="day-header ${isW ? 'weekend' : ''} ${isT ? 'today' : ''}"><div>${d + 1}</div><div>${date.toLocaleDateString('en', { weekday: 'short' })}</div></th>`;
+  }).join('');
+
+  // per squad
+  teamData.squads.forEach(s => {
+    const participants = teamData.participants.filter(p => p.squadId === s.id);
+    if (!participants.length) return;
+    // squad header row
+    const shRow = tbl.insertRow();
+    shRow.innerHTML = `<td colspan="${days + 1}" class="squad-group-header" style="background:${s.color};color:#fff;font-weight:bold">${s.name}</td>`;
+    // members
+    participants.forEach(p => {
+      const row = tbl.insertRow();
+      const pc = row.insertCell(); pc.className = 'participant-cell'; pc.innerHTML = `<div>${p.name} <span class="role-badge">${teamData.roles[s.id][p.role]?.name || 'DefaultRole'}</span> <span class="squad-badge" style="background:${s.color}">${s.name}</span></div>`;
+      for (let d = 1; d <= days; d++) {
+        const cell = row.insertCell(); cell.className = 'schedule-cell';
+        const key = `${p.id}-${y}-${m + 1}-${d}`;
+        const label = teamData.schedule[key];
+        if (label) {
+          const l = teamData.globalLabels[label] || (teamData.labels[p.squadId] || {})[label];
+          if (l) cell.innerHTML = `<span class="label" style="background:${l.color}">${label}</span>`;
+        }
+        cell.onclick = () => showLabelSelector(cell, p, `${y}-${m + 1}-${d}`);
+      }
+    });
+  });
+}
+
+/* ---------- Label Selector (filtered) ---------- */
+function showLabelSelector(cell, participant, dateKey) {
+  const sel = el('labelSelector'); sel.innerHTML = '';
+  const global = teamData.globalLabels;
+  const squad = (teamData.labels[participant.squadId] || {});
+  const all = { ...global, ...squad };
+  Object.entries(all).forEach(([code, l]) => {
+    const opt = document.createElement('div'); opt.className = 'label-option';
+    opt.innerHTML = `<div class="label-color" style="background:${l.color}"></div><span>${code} - ${l.name}</span>`;
+    opt.onclick = () => { setLabel(cell, participant.id, dateKey, code); sel.style.display = 'none'; };
+    sel.appendChild(opt);
+  });
+  sel.style.display = 'block';
+  sel.style.left = cell.getBoundingClientRect().left + window.scrollX + 'px';
+  sel.style.top = cell.getBoundingClientRect().bottom + window.scrollY + 'px';
+}
+function setLabel(cell, pId, dateKey, code) {
+  const key = `${pId}-${dateKey}`;
+  teamData.schedule[key] = code;
+  renderTeamCalendar();
+  fetch(`${API_URL}/team/schedule`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ schedule: teamData.schedule }) });
+}
+
+/* ---------- Nav ---------- */
+el('prevMonth').onclick = () => { currentDate.setMonth(currentDate.getMonth() - 1); renderTeamCalendar(); };
+el('nextMonth').onclick = () => { currentDate.setMonth(currentDate.getMonth() + 1); renderTeamCalendar(); };
+el('currentMonth').onclick = () => { currentDate = new Date(); renderTeamCalendar(); };
+el('backToPortal').onclick = () => location.href = '/';

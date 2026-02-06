@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Phoenix TSM – Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrapper">
+    <header class="portal-header">
+      <h1>Phoenix TSM</h1>
+      <p>Team Schedule Manager</p>
+    </header>
+
+    <section class="portal-actions">
+      <button id="manageTeamBtn"  class="btn-primary">Manage Team</button>
+    </section>
+
+    <section class="portal-squads">
+      <h2>Select Squad</h2>
+      <ul id="squadList" class="squad-list"></ul>
+    </section>
+
+    <section class="portal-team">
+      <button id="teamViewBtn" class="btn-secondary">👥 Team View (All Squads)</button>
+    </section>
+  </div>
+
+  <!-- Shared modal markup -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <button class="btn-close" id="modalClose">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>
